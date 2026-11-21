@@ -16,6 +16,9 @@ Versioning / Versionado: [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Fixed
+- **WhatsApp Outbound HTTP Status Handling** ([#210](https://github.com/GustavoBaranda/chatflow-agent/issues/210)): Only HTTP `2xx` counts as a successful send, and each POST explicitly disables redirects. HTTP `1xx`/`3xx` responses fail without retrying and stop the remaining reply chunks; their error logs include the status and masked phone number without the response body or `Location` header.
+
 ## [0.4.0rc2] - 2026-11-21
 
 ### ⚠ BREAKING CHANGES
@@ -227,6 +230,9 @@ If you are upgrading from v0.2.0:
 ## Español
 
 ## [Unreleased]
+
+### Corregido
+- **Manejo de estados HTTP en envíos salientes de WhatsApp** ([#210](https://github.com/GustavoBaranda/chatflow-agent/issues/210)): Solo HTTP `2xx` cuenta como un envío exitoso, y cada POST desactiva explícitamente las redirecciones. Las respuestas HTTP `1xx`/`3xx` fallan sin reintentos y detienen los fragmentos restantes; sus logs de error incluyen el estado y el número telefónico enmascarado, sin el cuerpo de la respuesta ni el encabezado `Location`.
 
 ## [0.4.0rc2] - 2026-11-21
 

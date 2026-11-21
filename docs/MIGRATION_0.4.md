@@ -451,6 +451,7 @@ except ToolArgumentValidationError as exc:
 * **Resilient `ProviderError` Wrapping for Malformed Provider Payloads:**
   * Non-JSON HTTP responses, missing `choices`/`candidates`, and malformed tool call JSON arguments from upstream providers are now consistently wrapped in `ProviderError` rather than leaking raw `JSONDecodeError`, `IndexError`, or `KeyError` exceptions (PR #124).
 * **`WhatsAppChannel` Webhook & Outbound Hardening:**
+  * Outbound sends count only HTTP `2xx` as success and explicitly disable redirects; HTTP `1xx`/`3xx` responses fail without retrying and stop remaining reply chunks (issue #210). Public API signatures are unchanged, so no migration is required.
   * Ignored `reaction` and `system` webhook notifications and malformed nested payloads no longer trigger unhandled exceptions, and non-object JSON webhook bodies (`[]`, `"str"`, `123`) now return HTTP `400 Bad Request` (PRs #110, #117, #129).
   * Webhook HTTP JSON responses now mask the `sender` phone number with `_mask_phone()` (PR #192); Meta messages omitting `"id"` derive a deterministic SHA-256 fallback `wamid` (`gen_<sha256>`) from canonical JSON (PR #204); outbound delivery stops remaining chunks on failure, sends `fallback_message` on empty/whitespace replies, and warns at construction when outbound credentials are missing (PR #180); and `on_24h_window_expired` awaits any awaitable return value (PR #196).
 * **`TelegramChannel` Flood-Control & Fallback Resilience:**
