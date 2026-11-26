@@ -122,6 +122,47 @@ def test_turn_timeout_is_keyword_only_and_defaults_to_none() -> None:
     assert param.default is None
 
 
+def test_sync_turn_timeout_is_keyword_only_and_defaults_to_none() -> None:
+    params = inspect.signature(Runner.run).parameters
+    assert params["metadata"].kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
+    assert params["turn_timeout"].kind is inspect.Parameter.KEYWORD_ONLY
+    assert params["turn_timeout"].default is None
+
+
+@pytest.mark.parametrize("value", [True, 0, -1, float("nan")])
+def test_sync_turn_timeout_rejects_invalid_values_before_touching_the_session(
+    value: float,
+) -> None:
+    store = SessionStore()
+    runner, engine = make_runner(store)
+    with pytest.raises(ValueError, match="turn_timeout"):
+        runner.run("s", "hello", turn_timeout=value)
+    assert store.get("s") is None
+    assert engine.calls == []
+
+
+def test_sync_turn_timeout_rolls_back_and_releases_the_session(any_store: Any) -> None:
+    class BoundedGateEngine(GateEngine):
+        async def generate_turn_async(self, agent: Agent, history: list[Message]) -> EngineTurnResult:
+            return await asyncio.wait_for(super().generate_turn_async(agent, history), SAFETY)
+
+    engine = BoundedGateEngine()
+    runner, _ = make_runner(any_store, engine=engine)
+    assert runner.run("s", "first", {"marker": "before"}, turn_timeout=None).content == "re:first"
+    before = history(any_store)
+    engine.gates["stuck"] = asyncio.Event()
+
+    with pytest.raises(_TurnTimeout):
+        runner.run("s", "stuck", {"marker": "during"}, turn_timeout=1.0)
+
+    assert engine.cancelled == ["stuck"]
+    assert history(any_store) == before
+    assert any_store.get("s").metadata == {"marker": "before"}
+    assert not any_store.get("s").lock.locked()
+    assert runner.run("s", "next").content == "re:next"
+    assert history(any_store) == before + ["next", "re:next"]
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("value", [0, -1, float("nan"), float("inf"), float("-inf")])
 async def test_turn_timeout_rejects_non_positive_values_before_touching_the_session(

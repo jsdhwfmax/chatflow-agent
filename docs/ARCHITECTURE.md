@@ -305,6 +305,7 @@ The provided channels inherit from [`BaseChannel`](../src/chatflow_agent/channel
   - Exiting the outermost `async with runner:` block on that loop calls `pool.stop_lending()` and `await pool.aclose()`, waiting for any in-flight requests to finish before closing the underlying `httpx.AsyncClient`.
 - **Synchronous Wrapper (`Runner.run()`):**
   - Runs a single turn on its own event loop inside an `async with runner:` scope.
+  - Passes the optional keyword-only `turn_timeout` to `run_async()`, which handles validation, timing, and rollback.
   - Before closing the connection pool scope, `_run_in_own_loop()` cancels and awaits any pending background tasks created on that loop (`_cancel_other_tasks`) so no task attempts to use the pooled client after closure.
   - Calling `Runner.run()` from inside an already running event loop raises `RuntimeError` immediately.
 - **SQLite Store Closure (`SQLiteSessionStore.close()`):**

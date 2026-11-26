@@ -16,6 +16,9 @@ Versioning / Versionado: [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+- **Synchronous turn timeout** ([#238](https://github.com/GustavoBaranda/chatflow-agent/issues/238)): `Runner.run()` accepts the same optional keyword-only `turn_timeout` as `run_async()`, including rollback when the turn expires.
+
 ### Fixed
 - **Accurate `engine` Type Annotation on `Agent`** ([#220](https://github.com/GustavoBaranda/chatflow-agent/issues/220)): `Agent.__init__` and `Agent.engine` are now annotated as `BaseEngine | None` instead of `Any | None`, so static type checkers (`mypy`, `pyright`) catch invalid engines without changing runtime behavior. CI verifies this in `tests/type_checks/agent_engine.py` with `mypy --strict tests/type_checks`.
   - **Virtual `BaseEngine` subclasses:** an engine registered with `BaseEngine.register()` without inheriting from `BaseEngine` still passes the runtime `isinstance` check and works with `Agent(engine=...)` and `Runner(engine=...)`, but static type checkers such as Mypy reject it as an argument (`arg-type`), because they do not recognize virtual subclasses. Inherit explicitly from `BaseEngine`, or pass `cast(BaseEngine, engine)`.
@@ -295,6 +298,9 @@ If you are upgrading from v0.2.0:
 ## Español
 
 ## [Unreleased]
+
+### Agregado
+- **Límite de tiempo para turnos síncronos** ([#238](https://github.com/GustavoBaranda/chatflow-agent/issues/238)): `Runner.run()` acepta el mismo parámetro opcional `turn_timeout` de `run_async()`, indicado solo por nombre, y revierte el turno al vencer.
 
 ### Corregido
 - **Anotación de tipo precisa de `engine` en `Agent`** ([#220](https://github.com/GustavoBaranda/chatflow-agent/issues/220)): `Agent.__init__` y `Agent.engine` ahora se anotan como `BaseEngine | None` en lugar de `Any | None`, de modo que los verificadores de tipos estáticos (`mypy`, `pyright`) detectan motores inválidos sin cambiar el comportamiento en tiempo de ejecución. CI lo verifica en `tests/type_checks/agent_engine.py` con `mypy --strict tests/type_checks`.

@@ -305,6 +305,7 @@ Los canales provistos heredan de [`BaseChannel`](../../src/chatflow_agent/channe
   - Al salir del bloque `async with runner:` más externo en ese bucle, se invoca `pool.stop_lending()` y `await pool.aclose()`, esperando a que terminen las peticiones en vuelo antes de cerrar el `httpx.AsyncClient` subyacente.
 - **Wrapper Síncrono (`Runner.run()`):**
   - Ejecuta un único turno en su propio bucle de eventos dentro de un ámbito `async with runner:`.
+  - Pasa el parámetro opcional `turn_timeout`, que se indica solo por nombre, a `run_async()` para validar el límite, controlar el tiempo y revertir el turno si vence.
   - Antes de cerrar el ámbito del pool de conexiones, `_run_in_own_loop()` cancela y espera cualquier tarea en segundo plano pendiente creada en ese bucle (`_cancel_other_tasks`) para que ninguna tarea intente usar el cliente compartido tras su cierre.
   - Invocar `Runner.run()` desde dentro de un bucle de eventos ya activo lanza `RuntimeError` de inmediato.
 - **Cierre de Tienda SQLite (`SQLiteSessionStore.close()`):**
